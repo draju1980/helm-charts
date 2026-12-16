@@ -340,6 +340,37 @@ vpa:
           memory: 2Gi
 ```
 
+## Datadog Monitoring
+
+This chart supports Datadog APM injection and workload autoscaling. Requires the Datadog Operator and DatadogAgent CR to be installed in the cluster (typically via gitops-cluster-services).
+
+### Enable Datadog monitoring with APM injection
+
+```yaml
+datadog:
+  enabled: true
+  env: dev                    # Datadog environment tag
+  service: my-api             # Datadog service name (defaults to release name)
+  version: v1.0.0             # Datadog version tag (defaults to image.tag)
+  apmInjectionEnabled: true   # Enable APM library injection via admission controller
+```
+
+### Datadog Pod Autoscaler (mutually exclusive with HPA)
+
+```yaml
+datadog:
+  enabled: true
+  env: prod
+  workloadAutoscalerEnabled: true  # Enable Datadog's workload autoscaler (requires autoscaling.enabled=false)
+  workloadAutoscaler:
+    metric: cpu
+    targetValue: "80"
+    minReplicas: 2
+    maxReplicas: 10
+```
+
+**Note:** `datadog.workloadAutoscalerEnabled` and `autoscaling.enabled` are mutually exclusive. Use one or the other, not both.
+
 ## PodDisruptionBudget
 
 Ensures minimum pod availability during voluntary disruptions (node drains, cluster upgrades).
@@ -522,6 +553,16 @@ No configuration is needed — the notes are generated automatically from your `
 | vpa.updatePolicy | object | `{"updateMode":"Off"}` | Update policy configuration (Off, Initial, Recreate, Auto) |
 | vpa.resourcePolicy | object | `{}` | Resource policy configuration |
 | vpa.recommenders | list | `[]` | Optional recommenders list |
+| datadog.enabled | bool | `false` | Whether to enable Datadog monitoring |
+| datadog.env | string | `""` | Datadog environment tag value |
+| datadog.service | string | `""` | Datadog service name (defaults to release name if empty) |
+| datadog.version | string | `""` | Datadog version tag (defaults to image.tag if empty) |
+| datadog.apmInjectionEnabled | bool | `true` | Enable APM injection via admission controller |
+| datadog.workloadAutoscalerEnabled | bool | `false` | Enable Datadog Pod Autoscaler (mutually exclusive with autoscaling.enabled) |
+| datadog.workloadAutoscaler.annotations | object | `{}` | DPA annotations |
+| datadog.workloadAutoscaler.labels | object | `{}` | DPA labels |
+| datadog.workloadAutoscaler.metric | string | `"cpu"` | Target metric (e.g., "cpu" or "memory") |
+| datadog.workloadAutoscaler.targetValue | string | `"80"` | Target value for the metric |
 | volumes | list | `[]` | Additional volumes on the output Deployment definition. |
 | persistence.enabled | bool | `false` | Enable persistence (PVC/volumeClaimTemplates) for the main workload. |
 | persistence.name | string | `"app-data"` | The volume name (also the volumeClaimTemplates name for StatefulSets). |

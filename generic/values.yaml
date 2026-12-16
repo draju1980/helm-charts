@@ -510,3 +510,28 @@ cronjob:
     #   mountPath: /work
     # - name: data
     #   mountPath: /data
+
+# -- Datadog monitoring configuration (requires Datadog Operator + DatadogAgent in cluster)
+datadog:
+  # -- Whether to enable Datadog monitoring for this application
+  enabled: false
+  # -- Application environment tag (e.g., "dev", "staging", "prod")
+  env: ""
+  # -- Application service name (defaults to release name if empty)
+  service: ""
+  # -- Application version tag (defaults to image.tag if empty)
+  version: ""
+  # -- Enable APM injection via Datadog admission controller
+  apmInjectionEnabled: true
+  # -- Enable Datadog Pod Autoscaler (mutually exclusive with autoscaling.enabled)
+  workloadAutoscalerEnabled: false
+  # -- Datadog Pod Autoscaler configuration (only used when workloadAutoscalerEnabled=true)
+  workloadAutoscaler:
+    # -- DPA annotations
+    annotations: {}
+    # -- DPA labels
+    labels: {}
+    # -- Target metric (e.g., "cpu", "memory", "requests-per-second")
+    metric: "cpu"
+    # -- Target value for the metric (e.g., "80" for 80%)
+    targetValue: "80"

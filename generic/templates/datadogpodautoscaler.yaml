@@ -1,0 +1,45 @@
+{{- if and .Values.datadog.enabled .Values.datadog.workloadAutoscalerEnabled -}}
+{{- if not .Values.autoscaling.enabled }}
+{{- if .Capabilities.APIVersions.Has "datadoghq.com/v1alpha1/DatadogPodAutoscaler" }}
+apiVersion: datadoghq.com/v1alpha1
+{{- else if .Capabilities.APIVersions.Has "datadoghq.com/v1beta1/DatadogPodAutoscaler" }}
+apiVersion: datadoghq.com/v1beta1
+{{- else }}
+apiVersion: datadoghq.com/v1alpha1
+{{- end }}
+kind: DatadogPodAutoscaler
+metadata:
+  name: {{ include "generic.fullname" . }}
+  labels:
+    {{- include "generic.labels" . | nindent 4 }}
+    {{- with .Values.datadog.workloadAutoscaler.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .Values.datadog.workloadAutoscaler.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    {{- if eq .Values.type "statefulset" }}
+    kind: StatefulSet
+    {{- else if eq .Values.type "daemonset" }}
+    kind: DaemonSet
+    {{- else }}
+    kind: Deployment
+    {{- end }}
+    name: {{ include "generic.fullname" . }}
+  constraints:
+    minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
+    maxReplicas: {{ .Values.autoscaling.maxReplicas | default 100 }}
+  metrics:
+    - type: {{ .Values.datadog.workloadAutoscaler.metric | default "cpu" }}
+      value: {{ .Values.datadog.workloadAutoscaler.targetValue | default "80" | quote }}
+{{- else }}
+{{- if .Values.datadog.workloadAutoscalerEnabled }}
+# DatadogPodAutoscaler requires autoscaling.enabled to be false
+# (mutually exclusive with HorizontalPodAutoscaler)
+{{- end }}
+{{- end }}
+{{- end }}

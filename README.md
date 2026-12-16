@@ -87,8 +87,10 @@ For detailed documentation and all configuration options, see **[generic/README.
 | **Storage** | PersistentVolumeClaim | `persistence.enabled: true` |
 | **Scaling** | HorizontalPodAutoscaler | `autoscaling.enabled: true` |
 | | VerticalPodAutoscaler | `vpa.enabled: true` |
+| | DatadogPodAutoscaler | `datadog.workloadAutoscalerEnabled: true` |
 | **Reliability** | PodDisruptionBudget | `podDisruptionBudget.enabled: true` |
 | **Monitoring** | ServiceMonitor | `serviceMonitor.enabled: true` |
+| | Datadog APM/Tags | `datadog.enabled: true` |
 | **Extensibility** | Extra Objects | `extraObjects: [...]` |
 | **Helm** | NOTES.txt | Always enabled — shows post-install access instructions |
 

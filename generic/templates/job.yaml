@@ -39,6 +39,7 @@ spec:
       {{- end }}
       labels:
         {{- include "generic.labels" . | nindent 8 }}
+        {{- include "generic.datadogLabels" . | nindent 8 }}
         {{- $globalPodLabels := (default (dict) .Values.podLabels) }}
         {{- $jobPodLabels := (default (dict) .Values.job.podLabels) }}
         {{- $podLabels := merge $globalPodLabels $jobPodLabels }}
