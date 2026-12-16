@@ -28,8 +28,8 @@ datadog:
   enabled: true
 
   # Unified Service Tagging
-  env: production
-  service: my-api-server
+  env: us-west-prod              # Cluster name (e.g., us-west-prod, eu-staging)
+  service: my-api-server         # Application service name
   version: "1.0.0"
 
   # Enable APM injection for automatic tracing

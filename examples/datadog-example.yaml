@@ -25,8 +25,8 @@ datadog:
   enabled: true
 
   # Unified Service Tagging - helps correlate logs, traces, and metrics
-  env: production                    # Environment tag (required for Datadog)
-  service: my-nginx-app              # Service name (defaults to release name)
+  env: us-west-prod                  # Cluster name (e.g., us-west-prod, eu-staging)
+  service: my-nginx-app              # Application service name (defaults to release name)
   version: "1.26"                    # Version tag (defaults to image.tag)
 
   # Enable APM library injection for automatic tracing

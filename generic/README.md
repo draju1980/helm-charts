@@ -349,10 +349,10 @@ This chart supports Datadog APM injection and workload autoscaling. Requires the
 ```yaml
 datadog:
   enabled: true
-  env: dev                    # Datadog environment tag
-  service: my-api             # Datadog service name (defaults to release name)
-  version: v1.0.0             # Datadog version tag (defaults to image.tag)
-  apmInjectionEnabled: true   # Enable APM library injection via admission controller
+  env: us-west-prod            # Cluster name (environment context)
+  service: my-api              # Application service name (defaults to release name)
+  version: v1.0.0              # Application version tag (defaults to image.tag)
+  apmInjectionEnabled: true    # Enable APM library injection via admission controller
 ```
 
 ### Datadog Pod Autoscaler (mutually exclusive with HPA)
@@ -360,7 +360,8 @@ datadog:
 ```yaml
 datadog:
   enabled: true
-  env: prod
+  env: us-west-prod
+  service: my-api
   workloadAutoscalerEnabled: true  # Enable Datadog's workload autoscaler (requires autoscaling.enabled=false)
   workloadAutoscaler:
     metric: cpu
@@ -554,10 +555,10 @@ No configuration is needed — the notes are generated automatically from your `
 | vpa.resourcePolicy | object | `{}` | Resource policy configuration |
 | vpa.recommenders | list | `[]` | Optional recommenders list |
 | datadog.enabled | bool | `false` | Whether to enable Datadog monitoring |
-| datadog.env | string | `""` | Datadog environment tag value |
-| datadog.service | string | `""` | Datadog service name (defaults to release name if empty) |
-| datadog.version | string | `""` | Datadog version tag (defaults to image.tag if empty) |
-| datadog.apmInjectionEnabled | bool | `true` | Enable APM injection via admission controller |
+| datadog.env | string | `""` | Cluster/environment name (e.g., "us-west-prod") for Datadog unified service tagging |
+| datadog.service | string | `""` | Application service name (defaults to release name if empty) for Datadog unified service tagging |
+| datadog.version | string | `""` | Application version tag (defaults to image.tag if empty) for Datadog |
+| datadog.apmInjectionEnabled | bool | `true` | Enable APM injection via Datadog admission controller |
 | datadog.workloadAutoscalerEnabled | bool | `false` | Enable Datadog Pod Autoscaler (mutually exclusive with autoscaling.enabled) |
 | datadog.workloadAutoscaler.annotations | object | `{}` | DPA annotations |
 | datadog.workloadAutoscaler.labels | object | `{}` | DPA labels |

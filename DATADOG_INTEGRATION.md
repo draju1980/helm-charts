@@ -59,8 +59,8 @@ releases:
         # Enable Datadog monitoring
         datadog:
           enabled: true
-          env: dev
-          service: my-app
+          env: us-west-prod          # Cluster name
+          service: my-app            # Application service name
           version: v1.0.0
           apmInjectionEnabled: true
 ```
@@ -88,8 +88,8 @@ releases:
         # Enable Datadog monitoring with workload autoscaling
         datadog:
           enabled: true
-          env: prod
-          service: my-api
+          env: us-west-prod          # Cluster name
+          service: my-api            # Application service name
           version: v1.0.0
           workloadAutoscalerEnabled: true
           workloadAutoscaler:
@@ -111,12 +111,13 @@ releases:
 Enable Datadog monitoring for the application.
 
 ### `datadog.env` (string)
-Environment tag for Datadog. Used to categorize metrics and traces by environment.
-- Example: `dev`, `staging`, `prod`
+Cluster/environment name for Datadog unified service tagging. Identifies which cluster/environment the application is running in.
+- Example: `us-west-prod`, `eu-staging`, `us-east-dev`
 
 ### `datadog.service` (string)
-Service name for Datadog unified service tagging.
+Application service name for Datadog unified service tagging. Identifies the application.
 - Defaults to release name if not specified
+- Example: `my-api`, `auth-service`, `payment-processor`
 
 ### `datadog.version` (string)
 Version tag for the application.

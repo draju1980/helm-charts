@@ -515,11 +515,11 @@ cronjob:
 datadog:
   # -- Whether to enable Datadog monitoring for this application
   enabled: false
-  # -- Application environment tag (e.g., "dev", "staging", "prod")
+  # -- Cluster/environment name for Datadog unified service tagging (e.g., "us-west-prod", "eu-dev")
   env: ""
-  # -- Application service name (defaults to release name if empty)
+  # -- Application service name for Datadog unified service tagging (defaults to release name if empty)
   service: ""
-  # -- Application version tag (defaults to image.tag if empty)
+  # -- Application version tag for Datadog (defaults to image.tag if empty)
   version: ""
   # -- Enable APM injection via Datadog admission controller
   apmInjectionEnabled: true
