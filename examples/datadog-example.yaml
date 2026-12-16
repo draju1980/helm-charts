@@ -1,0 +1,73 @@
+# Example: Deploy an application with Datadog monitoring enabled
+#
+# Prerequisites:
+# - Datadog Operator installed in cluster (via gitops-cluster-services)
+# - DatadogAgent CR deployed to cluster
+# - Datadog API key stored in Secret named 'datadog-secret' in datadog namespace
+#
+# Deployment:
+# helm install my-app ./generic -f examples/datadog-example.yaml
+
+type: deployment
+replicaCount: 3
+
+image:
+  repository: nginx
+  tag: "1.26"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+
+# Enable Datadog monitoring for this application
+datadog:
+  enabled: true
+
+  # Unified Service Tagging - helps correlate logs, traces, and metrics
+  env: production                    # Environment tag (required for Datadog)
+  service: my-nginx-app              # Service name (defaults to release name)
+  version: "1.26"                    # Version tag (defaults to image.tag)
+
+  # Enable APM library injection for automatic tracing
+  # Requires 'admission.datadoghq.com/enabled: true' pod label
+  apmInjectionEnabled: true
+
+  # Optional: Use Datadog Pod Autoscaler instead of HPA
+  # Note: This is mutually exclusive with autoscaling.enabled
+  # workloadAutoscalerEnabled: false
+
+# Standard pod disruption budget for high availability
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+
+# Topology spread for multi-zone distribution
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: DoNotSchedule
+
+# Resource requests and limits
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 5

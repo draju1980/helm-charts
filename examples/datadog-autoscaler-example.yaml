@@ -1,0 +1,111 @@
+# Example: Deploy an application with Datadog monitoring and Datadog Pod Autoscaler
+#
+# Prerequisites:
+# - Datadog Operator installed in cluster (via gitops-cluster-services)
+# - DatadogAgent CR deployed to cluster with autoscaling.workload.enabled: true
+# - Datadog API key stored in Secret named 'datadog-secret' in datadog namespace
+#
+# Note: Datadog Pod Autoscaler is MUTUALLY EXCLUSIVE with HorizontalPodAutoscaler.
+# Use ONE or the OTHER, not both.
+#
+# Deployment:
+# helm install my-app ./generic -f examples/datadog-autoscaler-example.yaml
+
+type: deployment
+replicaCount: 2
+
+image:
+  repository: myapp
+  tag: "v1.0.0"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+# Enable Datadog monitoring for this application
+datadog:
+  enabled: true
+
+  # Unified Service Tagging
+  env: production
+  service: my-api-server
+  version: "1.0.0"
+
+  # Enable APM injection for automatic tracing
+  apmInjectionEnabled: true
+
+  # Use Datadog Pod Autoscaler for workload scaling
+  workloadAutoscalerEnabled: true
+
+  # Configuration for Datadog Pod Autoscaler
+  workloadAutoscaler:
+    # Target metric and value for scaling
+    metric: cpu
+    targetValue: "80"  # Scale to maintain 80% CPU utilization
+
+    # Optional labels and annotations for the DPA resource
+    labels:
+      monitoring: "enabled"
+    annotations:
+      team: platform
+      runbook: "https://wiki.example.com/my-api-server"
+
+# DO NOT use autoscaling when datadog.workloadAutoscalerEnabled is true
+# They are mutually exclusive
+# autoscaling:
+#   enabled: false  # Keep this disabled
+
+# Resources - important for metric-based scaling to work correctly
+resources:
+  requests:
+    cpu: 500m
+    memory: 256Mi
+  limits:
+    cpu: 2000m
+    memory: 1Gi
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+
+# Pod disruption budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Affinity and topology spread for multi-zone distribution
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - my-api-server
+          topologyKey: kubernetes.io/hostname
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: DoNotSchedule
+    labelSelector:
+      matchLabels:
+        app: my-api-server
