@@ -21,21 +21,13 @@ service:
   port: 80
 
 # Enable Datadog monitoring for this application
+# That's all you need! Everything else uses defaults:
+# - env: from your cluster's clusterName value
+# - service: from release name (my-app)
+# - version: from image.tag (1.26)
+# - apmInjectionEnabled: true (automatic)
 datadog:
   enabled: true
-
-  # Unified Service Tagging - helps correlate logs, traces, and metrics
-  env: us-west-prod                  # Cluster name (e.g., us-west-prod, eu-staging)
-  service: my-nginx-app              # Application service name (defaults to release name)
-  version: "1.26"                    # Version tag (defaults to image.tag)
-
-  # Enable APM library injection for automatic tracing
-  # Requires 'admission.datadoghq.com/enabled: true' pod label
-  apmInjectionEnabled: true
-
-  # Optional: Use Datadog Pod Autoscaler instead of HPA
-  # Note: This is mutually exclusive with autoscaling.enabled
-  # workloadAutoscalerEnabled: false
 
 # Standard pod disruption budget for high availability
 podDisruptionBudget:

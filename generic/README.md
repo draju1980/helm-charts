@@ -344,15 +344,27 @@ vpa:
 
 This chart supports Datadog APM injection and workload autoscaling. Requires the Datadog Operator and DatadogAgent CR to be installed in the cluster (typically via gitops-cluster-services).
 
-### Enable Datadog monitoring with APM injection
+### Enable Datadog monitoring (defaults: cluster name + app name + APM injection)
 
 ```yaml
 datadog:
   enabled: true
-  env: us-west-prod            # Cluster name (environment context)
-  service: my-api              # Application service name (defaults to release name)
-  version: v1.0.0              # Application version tag (defaults to image.tag)
-  apmInjectionEnabled: true    # Enable APM library injection via admission controller
+  # All other settings have sensible defaults:
+  # - env: uses clusterName from values
+  # - service: uses release name
+  # - version: uses image.tag
+  # - apmInjectionEnabled: true (by default)
+```
+
+### Override defaults if needed
+
+```yaml
+datadog:
+  enabled: true
+  env: us-west-prod              # Optional: override cluster name
+  service: my-api                # Optional: override service name
+  version: v1.0.0                # Optional: override version tag
+  apmInjectionEnabled: true      # Optional: disable with false
 ```
 
 ### Datadog Pod Autoscaler (mutually exclusive with HPA)
@@ -360,14 +372,10 @@ datadog:
 ```yaml
 datadog:
   enabled: true
-  env: us-west-prod
-  service: my-api
   workloadAutoscalerEnabled: true  # Enable Datadog's workload autoscaler (requires autoscaling.enabled=false)
   workloadAutoscaler:
     metric: cpu
     targetValue: "80"
-    minReplicas: 2
-    maxReplicas: 10
 ```
 
 **Note:** `datadog.workloadAutoscalerEnabled` and `autoscaling.enabled` are mutually exclusive. Use one or the other, not both.

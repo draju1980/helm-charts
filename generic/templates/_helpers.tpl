@@ -87,11 +87,12 @@ Create the name of the ConfigMap to use
 
 {{/*
 Datadog unified service tagging and APM injection labels
+Defaults: env from clusterName, service from release name, version from image.tag
 */}}
 {{- define "generic.datadogLabels" -}}
 {{- if .Values.datadog.enabled }}
 tags.datadoghq.com/env: {{ .Values.datadog.env | default .Values.clusterName | default "default" | quote }}
-tags.datadoghq.com/service: {{ .Values.datadog.service | default (include "generic.name" .) | quote }}
+tags.datadoghq.com/service: {{ .Values.datadog.service | default .Release.Name | quote }}
 tags.datadoghq.com/version: {{ .Values.datadog.version | default .Values.image.tag | default .Chart.AppVersion | quote }}
 {{- if .Values.datadog.apmInjectionEnabled }}
 admission.datadoghq.com/enabled: "true"

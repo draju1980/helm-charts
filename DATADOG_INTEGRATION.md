@@ -39,9 +39,9 @@ Deployed per application via the generic chart with Datadog configuration:
 
 ## Enable Datadog for an Application
 
-### Option 1: Basic Monitoring (APM + Service Tagging)
+### Minimal Setup (Recommended)
 
-Create or update your application's helmfile entry:
+Just add `datadog.enabled: true` to your helmfile values. Everything else is automatic:
 
 ```yaml
 releases:
@@ -56,21 +56,37 @@ releases:
           repository: myapp
           tag: v1.0.0
         
-        # Enable Datadog monitoring
         datadog:
           enabled: true
-          env: us-west-prod          # Cluster name
-          service: my-app            # Application service name
-          version: v1.0.0
-          apmInjectionEnabled: true
+        # That's it! Defaults will be used for:
+        # - env: from your cluster's clusterName value
+        # - service: from release name (my-app)
+        # - version: from image.tag (v1.0.0)
+        # - apmInjectionEnabled: true (automatic)
 ```
 
-This will:
-- Add labels for unified service tagging: `tags.datadoghq.com/env`, `/service`, `/version`
-- Add the `admission.datadoghq.com/enabled: "true"` label
-- Trigger the Datadog admission controller to inject APM libraries
+This automatically:
+- Adds labels for unified service tagging: `tags.datadoghq.com/env`, `/service`, `/version`
+- Adds the `admission.datadoghq.com/enabled: "true"` label
+- Triggers the Datadog admission controller to inject APM libraries
 
-### Option 2: With Datadog Pod Autoscaler
+### Advanced: Override Defaults
+
+```yaml
+releases:
+  - name: my-app
+    chart: ./generic
+    namespace: default
+    values:
+      - type: deployment
+        datadog:
+          enabled: true
+          env: us-west-prod          # Override cluster name if needed
+          service: my-custom-name    # Override service name if needed
+          version: v1.0.0            # Override version if needed
+```
+
+### With Datadog Pod Autoscaler (optional)
 
 ```yaml
 releases:
@@ -85,18 +101,14 @@ releases:
           repository: myapp
           tag: v1.0.0
         
-        # Enable Datadog monitoring with workload autoscaling
         datadog:
           enabled: true
-          env: us-west-prod          # Cluster name
-          service: my-api            # Application service name
-          version: v1.0.0
-          workloadAutoscalerEnabled: true
+          workloadAutoscalerEnabled: true  # Enable workload autoscaling
           workloadAutoscaler:
             metric: cpu
             targetValue: "80"
         
-        # Resources are important for metric-based scaling
+        # Important: set resource requests for scaling to work
         resources:
           requests:
             cpu: 500m
